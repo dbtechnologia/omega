@@ -1,0 +1,39 @@
+/* ================= GUIDE — self-explaining interface: tool intros, guided tour, simple mode, next-step learning, accessibility ================= */
+const CORE_TOOLS=['overview','cases','evidence','inspector','timeline','map','lens','transcribe','report','vault','settings','manual'];
+function uiMode(){const m=S.settings.uiMode||'auto';if(m!=='auto')return m;return Object.keys(LEARN.data.apps||{}).filter(k=>APPS[k]).length>=9?'full':'simple'}
+/* --- 1. every window explains itself until the user says “Got it” (and again from the ? button) --- */
+function introSeen(id){return ((LEARN.data.intro||{})[id]||0)>0}
+function introHTML(id){return `<div class="intro" role="note"><div class="intro-ic">${icon(APPS[id].icon||id)}</div><div class="grow"><b>${esc(t('gd.what.'+id))}</b><p>${esc(t('gd.how.'+id))}</p>${(()=>{const nx=LEARN.next(id).filter(x=>APPS[x]&&x!==id)[0];return nx?`<p class="small muted">${esc(t('gd.next',{a:t('app.'+nx)}))} <button class="lnk" data-open="${nx}">${esc(t('app.'+nx))} ›</button></p>`:''})()}</div>
+  <div class="intro-act"><button class="btn sm" data-introsay="${id}" aria-label="${esc(t('tr.listen'))}" title="${esc(t('tr.listen'))}">🔊</button><button class="btn sm pri" data-introok="${id}">${esc(t('gd.ok'))}</button></div></div>`}
+{const _rw=renderWin;renderWin=function(id){const r=_rw(id);const w=WM.wins[id];const put=()=>{if(!w||!w.el||!w.el.isConnected||S.settings.intros===false)return;const c=$('.wc',w.el);if(!c||c.querySelector(':scope>.intro'))return;if(introSeen(id)&&!w.forceIntro)return;if(!I18N['gd.what.'+id])return;c.insertAdjacentHTML('afterbegin',introHTML(id))};
+  if(r&&typeof r.then==='function')r.then(put);else{const p=APPS[id]&&APPS[id].render;put()}return r}}
+{const _rd=APPS.vault.render;APPS.vault.render=async function(c,w){await _rd.call(this,c,w);if(S.settings.intros!==false&&(!introSeen('vault')||w.forceIntro)&&!c.querySelector(':scope>.intro'))c.insertAdjacentHTML('afterbegin',introHTML('vault'))}}
+document.addEventListener('click',e=>{const ok=e.target.closest('[data-introok]');if(ok){const id=ok.dataset.introok;LEARN.data.intro=LEARN.data.intro||{};LEARN.data.intro[id]=Date.now();LEARN.save();const w=WM.wins[id];if(w)w.forceIntro=false;ok.closest('.intro').remove();return}
+  const sy=e.target.closest('[data-introsay]');if(sy){const id=sy.dataset.introsay;speak(t('app.'+id)+'. '+t('gd.what.'+id)+' '+t('gd.how.'+id),S.settings.lang)}});
+/* the “?” in the title bar now first shows the intro again, a second press opens the manual */
+{const _h=openHelp;openHelp=function(id){const w=WM.wins[id];if(w&&I18N['gd.what.'+id]){const c=$('.wc',w.el);if(c&&!c.querySelector(':scope>.intro')){w.forceIntro=true;c.insertAdjacentHTML('afterbegin',introHTML(id));c.scrollTop=0;return}}return _h(id)}}
+/* --- 2. simple mode: the menu shows the essential tools first; every other tool is one click away and is learned once used --- */
+{const _rs=renderStart;renderStart=function(q=''){const simple=uiMode()==='simple'&&!q&&!SPOT.showAll;if(!simple)return _rs(q);
+  const learned=new Set([...CORE_TOOLS,...Object.entries(LEARN.data.apps||{}).filter(([k,n])=>n>=2).map(([k])=>k)]);const saved=MENU_GROUPS.map(g=>g[1].slice());let hidden=0;
+  MENU_GROUPS.forEach(g=>{const keep=g[1].filter(id=>learned.has(id));hidden+=g[1].length-keep.length;g[1].length=0;g[1].push(...keep)});
+  try{_rs(q)}finally{MENU_GROUPS.forEach((g,i)=>{g[1].length=0;g[1].push(...saved[i])})}
+  if(hidden){const sg=$('#start .sgroups');if(sg)sg.insertAdjacentHTML('afterend',`<button class="btn sm smore" id="smore">${esc(t('gd.showall',{n:hidden}))}</button>`);const b=$('#smore');if(b)b.onclick=()=>{SPOT.showAll=true;renderStart();SPOT.showAll=false}}}}
+/* --- 3. guided tour (first visit, or Spotlight › “Guided tour”) --- */
+const TOUR=[['#startbtn','gd.t1'],['#spotbtn','gd.t2'],['#desk','gd.t3'],['#savest','gd.t4'],['[data-task],#startbtn','gd.t5'],['#tray','gd.t6']];
+function startTour(i=0){endTour();const st=TOUR[i];if(!st){LEARN.data.toured=Date.now();LEARN.save();return}const el=document.querySelector(st[0]);if(!el){startTour(i+1);return}const r=el.getBoundingClientRect();
+  const o=document.createElement('div');o.id='tour';o.innerHTML=`<div class="tourhole" style="left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px"></div><div class="tourbox" role="dialog" aria-live="polite"><div class="small muted">${i+1} / ${TOUR.length}</div><b>${esc(t(st[1]+'h'))}</b><p>${esc(t(st[1]))}</p><div class="row"><button class="btn sm" id="tskip">${esc(t('gd.skip'))}</button><span class="grow"></span>${i?`<button class="btn sm" id="tprev">‹ ${esc(t('gd.prev'))}</button>`:''}<button class="btn sm pri" id="tnext">${esc(i===TOUR.length-1?t('gd.finish'):t('gd.nextb'))} ›</button></div></div>`;
+  document.body.appendChild(o);const bx=$('.tourbox',o);const bh=bx.offsetHeight,bw=bx.offsetWidth;let top=r.top>bh+24?r.top-bh-16:r.bottom+16;if(st[0]==='#desk')top=Math.max(12,innerHeight/2-bh/2);bx.style.top=Math.max(8,Math.min(innerHeight-bh-8,top))+'px';bx.style.left=Math.max(8,Math.min(innerWidth-bw-8,r.left+r.width/2-bw/2))+'px';
+  $('#tnext',o).onclick=()=>startTour(i+1);$('#tskip',o).onclick=()=>{endTour();LEARN.data.toured=Date.now();LEARN.save()};if($('#tprev',o))$('#tprev',o).onclick=()=>startTour(i-1);$('#tnext',o).focus();
+  o.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();$('#tskip',o).click()}else if(e.key==='ArrowRight')startTour(i+1);else if(e.key==='ArrowLeft'&&i)startTour(i-1)}}
+function endTour(){const o=$('#tour');if(o)o.remove()}
+/* --- 4. accessibility: every control gets an accessible name; announcements for screen readers --- */
+new MutationObserver(()=>{for(const b of document.querySelectorAll('button:not([aria-label]),a:not([aria-label])')){if(b.dataset.a11y)continue;b.dataset.a11y='1';const txt=(b.textContent||'').replace(/[^\p{L}\p{N}]+/gu,'').trim();if(!txt){const l=b.title||(b.dataset.open?t('app.'+b.dataset.open):'');if(l)b.setAttribute('aria-label',l)}}
+  for(const i of document.querySelectorAll('input:not([aria-label]):not([type=checkbox]):not([type=radio]):not([type=hidden]),select:not([aria-label]),textarea:not([aria-label])')){if(i.dataset.a11y)continue;i.dataset.a11y='1';if(i.closest('label')||i.id&&document.querySelector(`label[for="${i.id}"]`))continue;const l=i.placeholder||i.title;if(l)i.setAttribute('aria-label',l)}
+  for(const im of document.querySelectorAll('img:not([alt])'))im.alt=''}).observe(document.body,{childList:true,subtree:true});
+function announce(msg){let r=$('#sr-live');if(!r){r=document.createElement('div');r.id='sr-live';r.className='sr';r.setAttribute('aria-live','polite');document.body.appendChild(r)}r.textContent='';setTimeout(()=>{r.textContent=msg},30)}
+{const _o=openApp;openApp=function(id,arg){const w=_o(id,arg);try{announce(t('gd.opened',{a:t('app.'+id)}))}catch(e){}return w}}
+function applyA11y(){const s=S.settings,d=document.documentElement;d.dataset.bigtargets=s.bigTargets?'on':'off';d.dataset.strong=s.strongFocus?'on':'off';d.dataset.links=s.underline?'on':'off';d.dataset.spacing=s.spacing?'on':'off'}
+{const _ad=applyDisplay;applyDisplay=function(){_ad();applyA11y()}}
+/* first visit: offer the tour */
+addEventListener('load',()=>setTimeout(()=>{if(!LEARN.data.toured&&!S.evidence.length&&CASES.list.length<=1&&!isCompact()){const ov=showOverlay(`<div class="col" style="padding:18px;gap:12px;max-width:480px;text-align:center;align-items:center">${sealSVG('big')}<b style="font-size:18px">${esc(t('gd.welcome'))}</b><p class="small" style="margin:0">${esc(t('gd.welcomed'))}</p><div class="row"><button class="btn" id="wlno">${esc(t('gd.later'))}</button><button class="btn pri" id="wlgo">${esc(t('gd.starttour'))}</button></div></div>`,t('gd.welcome'));
+  $('#wlno',ov).onclick=()=>{ov.remove();LEARN.data.toured=Date.now();LEARN.save()};$('#wlgo',ov).onclick=()=>{ov.remove();startTour(0)}}},2500));
