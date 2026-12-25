@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════════════════════════════════════╗
+  ║  OMEGA OS — forensic investigation workstation · one offline file · 7 languages             ║
+  ║  Everything runs in this page. Nothing is uploaded unless you press a button that says so.║
+  ╚══════════════════════════════════════════════════════════════════════════════════════════╝
+  INDEX OF THIS FILE
+   1. head — meta, icon, social preview
+   2. style — style.css  — layout, components, elevation (light & shadow), scrolling, dialogs
+              themes.css — 14 generated themes (wallpapers, title bars, chart palettes)
+   3. body — desktop, taskbar, start menu, toasts, drop zone
+   4. script — modules, in load order:
+      core ........ state (S), event bus, IndexedDB, hashing, zip, helpers
+      perf ........ device tiers 144p → 4K, HD canvases, reduced motion
+      i18n1–11 .... all interface text in en·pt·fr·it·pl·de·es; manual ...... built-in manual
+      parsers ..... file signatures, EXIF/XMP/PDF/Office/MP4/ZIP/email readers; webparse, osint, intel
+      layers ...... edit layers, revisions, hidden parts; lens ....... OCR, faces (count/blur only), plates, codes
+      geodata/geo . offline world map (Natural Earth + GeoNames) and place search
+      vault ....... AES-256 case files; analysis .. findings, scores, correlations
+      os .......... window manager, start menu, themes, liturgical calendar; charts ...... canvas charts
+      apps1–6 ..... overview, evidence, inspector, timeline, map, labs, graph, ACH, targets, report …
+      cases, assist, labs, support (manual, self-test, offline copy), xref (markers & cross-references)
+      spot ........ Spotlight search; translate / transcribe ... on-device translation and speech
+      sensitive ... detection & masking of personal data, automatic image interpretation
+      media ....... audio/video event detection, ENF, DTMF, voice enhancement
+      conclude .... automatic conclusions with confidence (WEP 1–5) and next steps
+      reportx ..... templates, classification, page setup, DOCX/MD/TXT/sealed HTML, sharing
+      vision ...... face verification, scene reading, items, on-device image AI, narration, visual search, similar images
+      catalog ..... people, items, voices, similar images, reused text; correlation rules
+      extract ..... extract, isolate, save and export every part of every file; case package
+      voices ...... voice fingerprints, speaker separation, the same voice across recordings, visual context of videos
+      auto ........ automatic background analysis with activity indicator; window menus and shortcuts
+      speech ...... language of files and links, automatic transcription of voiced parts, per-voice detail and links
+      weblab ...... link lab: captured sites (HTML, MHTML, HAR, WARC, ZIP, sitemaps), optional online exploration, tree, files, map, indicators
+      restore ..... deblurring (Wiener, Richardson–Lucy), frame stacking, censorship-bar check, hidden text under PDF/Word redactions
+      system ...... delete data, system reset, offline language packs, settings search
+      tm .......... Time Machine snapshots; guide ... intros, tour; ux ... drag/drop, keys
+      autosave .... autosave & workspace restore; main ........ boot
+-->
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1a0f0c">
+<meta name="description" content="Omega — forensic investigation and analysis workstation. Runs entirely in your browser, offline; nothing is uploaded.">
+<meta name="application-name" content="Omega OS">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Omega OS — Forensic investigation &amp; analysis">
+<meta property="og:description" content="Metadata, timelines, edit layers, lens, transcription, intelligence analysis and Time Machine case files — all local, in 7 languages.">
+<meta property="og:image" content="preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="preview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M10.3%2010.3Q9.1%205.4%206.9%202.6H17.1Q14.9%205.4%2013.7%2010.3Q18.6%209.1%2021.4%206.9V17.1Q18.6%2014.9%2013.7%2013.7Q14.9%2018.6%2017.1%2021.4H6.9Q9.1%2018.6%2010.3%2013.7Q5.4%2014.9%202.6%2017.1V6.9Q5.4%209.1%2010.3%2010.3Z%22%20fill%3D%22%23c9a24a%22%20stroke%3D%22%235b3f10%22%20stroke-width%3D%22.35%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224.9%22%20fill%3D%22%236b1119%22%20stroke%3D%22%23f3dc93%22%20stroke-width%3D%22.45%22%2F%3E%3Cpath%20d%3D%22M9.2%2015.4h1.9v-.9a2.6%202.6%200%201%201%201.8%200v.9h1.9%22%20fill%3D%22none%22%20stroke%3D%22%23f6e7c4%22%20stroke-width%3D%22.95%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<title>Omega OS</title>
+<style>

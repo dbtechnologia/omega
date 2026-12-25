@@ -1,0 +1,21 @@
+</style>
+</head>
+<body>
+<noscript><p style="padding:24px;font:16px sans-serif">Omega OS needs JavaScript enabled. · O Omega OS precisa do JavaScript ativado.</p></noscript>
+<main id="desk" aria-label="Omega OS"><div id="brand"></div></main>
+<nav id="bar" aria-label="Taskbar">
+  <button id="startbtn" aria-haspopup="true"><span id="startlbl" class="sr"></span></button>
+  <button id="spotbtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span id="spotlbl"></span><kbd id="spotkbd">Ctrl K</kbd></button>
+  <div id="tasks"></div>
+  <div id="tray">
+    <span id="offbadge" hidden>offline ✓</span>
+    <button id="savest" data-st="ok" aria-live="polite"><i></i><span id="savelbl"></span></button>
+    <select id="langsel" class="lang" aria-label="Language"></select>
+    <div id="clock"></div>
+  </div>
+</nav>
+<div id="start" role="dialog" aria-label="Start"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="drop"><div class="dropbox"><span class="dropic">⤓</span><b id="droplbl"></b></div></div>
+<input type="file" id="fi" multiple class="hide">
+<script>
